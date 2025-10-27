@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Birthday Card — Love Fall</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial}
+body{display:flex;align-items:center;justify-content:center}
+
+/* Intro overlay */
+#intro {
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:#000;color:#fff;z-index:9999;touch-action:manipulation;
+  font-size:20px;letter-spacing:.6px;user-select:none;
+  transition:opacity .4s ease;
+}
+#intro.hidden{opacity:0;pointer-events:none}
+
+/* Stage */
+.stage{position:fixed;inset:0;background:#fff7f9;display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+/* Cover wrap */
+.cover-wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+/* Image A */
+#imgA {
+  width:auto;height:auto;max-width:100vw;max-height:100vh;object-fit:contain;
+  display:block;user-select:none;
+}
+
+/* Split halves */
+.split {
+  position:absolute;overflow:hidden;top:0;left:0;height:0;width:0;pointer-events:none;z-index:30;
+  transition: transform 1.1s cubic-bezier(.2,.9,.2,1), opacity .5s;
+}
+.split .inner {
+  position:absolute;top:0;left:0;width:200%;height:100%;
+  background-repeat:no-repeat;background-size:200% 100%;
+}
+
+/* Inner pages */
+.inner-pages {
+  position:absolute;z-index:10;top:0;left:0;width:0;height:0;
+  visibility:hidden;opacity:0;display:flex;transition:opacity .6s ease;
+}
+.inner-pages .panel {
+  height:100%;display:flex;align-items:center;justify-content:center;
+  background-repeat:no-repeat;background-position:center;background-size:contain;
+}
+.left{width:17.5%}
+.center{width:65%}
+.right{width:17.5%}
+
+/* Ribbon tap area */
+.ribbon-guide {
+  position:absolute;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);
+  transition:opacity .35s ease;pointer-events:auto;
+  display:flex;align-items:center;justify-content:center;
+}
+.ribbon-hint {
+  position:absolute;z-index:50;color:#9b2f4a;background:rgba(255,255,255,0.9);
+  padding:8px 12px;border-radius:8px;font-weight:600;
+  transform:translateY(-110%);
+  box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+/* Falling love wall */
+.biglove {
+  position:absolute;
+  top:-100%;
+  left:0;
+  font-size:24px;
+  font-weight:bold;
+  color:#000;
+  opacity:0.25; /* transparent */
+  text-align:center;
+  width:100%;
+  white-space:pre;
+  line-height:1.8;
+  animation: fall 40s linear forwards;
+  z-index:1; /* behind panels */
+  pointer-events:none;
+}
+@keyframes fall {
+  from { top:-100%; }
+  to { top:100%; }
+}
+
+/* Emoji blasts */
+.blast {
+  position:absolute;
+  font-size:28px;
+  animation: blast 3s ease-out forwards;
+  user-select:none;
+  pointer-events:none;
+}
+@keyframes blast {
+  from { transform:translateX(0) scale(1); opacity:1; }
+  to { transform:translateX(200px) scale(2); opacity:0; }
+}
+@keyframes blastLeft {
+  from { transform:translateX(0) scale(1); opacity:1; }
+  to { transform:translateX(-200px) scale(2); opacity:0; }
+}
+.hidden{opacity:0;pointer-events:none;}
+</style>
+</head>
+
+<body>
+  <!-- Intro -->
+  <div id="intro">✨ Tap anywhere to begin ✨</div>
+
+  <!-- Stage -->
+  <div id="stage" class="stage" style="display:none">
+    <div class="cover-wrap" id="coverWrap">
+      <img id="imgA"
+        src="https://raw.githubusercontent.com/sarklimlevi/Image-A/main/1_20251027_162136_0000.png"
+        alt="Cover A">
+      <div id="splitLeft" class="split"><div class="inner" id="splitLeftInner"></div></div>
+      <div id="splitRight" class="split"><div class="inner" id="splitRightInner"></div></div>
+
+      <div id="innerPages" class="inner-pages">
+        <div class="panel left" id="panelLeft"></div>
+        <div class="panel center" id="panelCenter"></div>
+        <div class="panel right" id="panelRight"></div>
+      </div>
+
+      <div id="ribbonGuide" class="ribbon-guide" style="width:120px;height:60px;opacity:0">
+        <div class="ribbon-hint" id="ribbonHint">🎀 Tap on the ribbon 🎀</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const IMG_A='https://raw.githubusercontent.com/sarklimlevi/Image-A/main/1_20251027_162136_0000.png';
+const IMG_B='https://raw.githubusercontent.com/sarklimlevi/Image-B/main/Screenshot_20251026-183536~3.png';
+const IMG_C='https://raw.githubusercontent.com/sarklimlevi/Image-C/main/Picsart_25-10-26_19-15-02-609~2.jpg';
+const IMG_D='https://raw.githubusercontent.com/sarklimlevi/Image-D/refs/heads/main/1000024100.png';
+
+const intro=document.getElementById('intro');
+const stage=document.getElementById('stage');
+const imgA=document.getElementById('imgA');
+const splitLeft=document.getElementById('splitLeft');
+const splitRight=document.getElementById('splitRight');
+const splitLeftInner=document.getElementById('splitLeftInner');
+const splitRightInner=document.getElementById('splitRightInner');
+const innerPages=document.getElementById('innerPages');
+const panelLeft=document.getElementById('panelLeft');
+const panelCenter=document.getElementById('panelCenter');
+const panelRight=document.getElementById('panelRight');
+const ribbonGuide=document.getElementById('ribbonGuide');
+const ribbonHint=document.getElementById('ribbonHint');
+let opened=false;
+
+/* --- Intro fade --- */
+intro.addEventListener('click',()=>{
+  intro.classList.add('hidden');
+  setTimeout(()=>intro.style.display='none',400);
+  stage.style.display='block';
+  ensureCoverReadyThenLayout();
+});
+
+/* --- Layout --- */
+function ensureCoverReadyThenLayout(){
+  if(imgA.complete&&imgA.naturalWidth)layoutOverlays();
+  else imgA.onload=layoutOverlays;
+}
+function getRect(img){
+  const r=img.getBoundingClientRect();
+  const imgRatio=img.naturalWidth/img.naturalHeight;
+  const contRatio=r.width/r.height;
+  let w,h;
+  if(imgRatio>contRatio){w=r.width;h=r.width/imgRatio;}
+  else{h=r.height;w=r.height*imgRatio;}
+  const left=r.left+(r.width-w)/2;
+  const top=r.top+(r.height-h)/2;
+  return {left,top,width:w,height:h};
+}
+function layoutOverlays(){
+  const rect=getRect(imgA);
+  const halfW=rect.width/2;
+  Object.assign(splitLeft.style,{left:rect.left+'px',top:rect.top+'px',width:halfW+'px',height:rect.height+'px'});
+  Object.assign(splitLeftInner.style,{width:(halfW*2)+'px',height:rect.height+'px',
+    backgroundImage:`url('${IMG_A}')`,backgroundSize:`${rect.width}px ${rect.height}px`,backgroundPosition:'left center'});
+  Object.assign(splitRight.style,{left:(rect.left+halfW)+'px',top:rect.top+'px',width:halfW+'px',height:rect.height+'px'});
+  Object.assign(splitRightInner.style,{width:(halfW*2)+'px',height:rect.height+'px',left:`-${halfW}px`,
+    backgroundImage:`url('${IMG_A}')`,backgroundSize:`${rect.width}px ${rect.height}px`,backgroundPosition:'right center'});
+  Object.assign(innerPages.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
+  panelLeft.style.backgroundImage=`url('${IMG_B}')`;
+  panelCenter.style.backgroundImage=`url('${IMG_D}')`;
+  panelRight.style.backgroundImage=`url('${IMG_C}')`;
+  ribbonGuide.style.opacity=1;
+}
+
+/* --- Open animation --- */
+function openCard(){
+  if(opened)return; opened=true;
+  ribbonHint.style.opacity=0;
+  imgA.style.transition='opacity .25s ease'; imgA.style.opacity=0;
+  const lw=parseFloat(splitLeft.style.width);
+  setTimeout(()=>{
+    splitLeft.style.transform=`translateX(-${lw+40}px)`;
+    splitRight.style.transform=`translateX(${lw+40}px)`;
+    innerPages.style.visibility='visible';
+    innerPages.style.opacity=1;
+    document.body.style.background='black';
+    startLoveFall(); // trigger falling
+  },100);
+  setTimeout(()=>{
+    splitLeft.style.display='none'; splitRight.style.display='none'; imgA.style.display='none';
+  },1400);
+}
+ribbonGuide.addEventListener('click',openCard);
+
+/* --- Falling effect --- */
+function startLoveFall(){
+  const loveText=Array(150).fill("Happy birthday Mumma ♡    Happy birthday Mumma ♡    Happy birthday Mumma ♡").join("\n");
+  const text=document.createElement("div");
+  text.className="biglove";
+  text.textContent=loveText;
+  stage.appendChild(text);
+  setTimeout(()=>text.remove(),41000);
+
+  const symbols=["💖","🌸","🌺","🌹","✨","💗"];
+  const blastInterval=setInterval(()=>{
+    let count=6+Math.floor(Math.random()*3);
+    for(let i=0;i<count;i++){
+      const blast=document.createElement("div");
+      blast.className="blast";
+      blast.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+      blast.style.top=Math.random()*window.innerHeight+"px";
+      if(Math.random()>0.5){
+        blast.style.left="0px"; blast.style.animation="blast 3s ease-out forwards";
+      }else{
+        blast.style.right="0px"; blast.style.animation="blastLeft 3s ease-out forwards";
+      }
+      stage.appendChild(blast);
+      setTimeout(()=>blast.remove(),3000);
+    }
+  },500);
+  setTimeout(()=>clearInterval(blastInterval),20000);
+}
+</script>
+</body>
+  </html>
